@@ -1,0 +1,2380 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📚 我的工作台</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Microsoft YaHei", "PingFang SC", "Consolas", monospace;
+            background: #0a0a0f;
+            min-height: 100vh;
+            padding: 30px 20px;
+            color: #00ffcc;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background:
+                linear-gradient(0deg, transparent 24%, rgba(0, 255, 204, 0.03) 25%, rgba(0, 255, 204, 0.03) 26%, transparent 27%, transparent 74%, rgba(0, 255, 204, 0.03) 75%, rgba(0, 255, 204, 0.03) 76%, transparent 77%),
+                linear-gradient(90deg, transparent 24%, rgba(0, 255, 204, 0.03) 25%, rgba(0, 255, 204, 0.03) 26%, transparent 27%, transparent 74%, rgba(0, 255, 204, 0.03) 75%, rgba(0, 255, 204, 0.03) 76%, transparent 77%);
+            background-size: 50px 50px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 0, 0, 0.15),
+                rgba(0, 0, 0, 0.15) 1px,
+                transparent 1px,
+                transparent 2px
+            );
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .cursor-glow {
+            position: fixed;
+            width: 400px;
+            height: 400px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(0, 255, 204, 0.1) 0%, transparent 70%);
+            pointer-events: none;
+            transform: translate(-50%, -50%);
+            z-index: 9999;
+            transition: opacity 0.3s;
+        }
+
+        .cursor-dot {
+            position: fixed;
+            width: 6px;
+            height: 6px;
+            background: #00ffcc;
+            border-radius: 50%;
+            pointer-events: none;
+            transform: translate(-50%, -50%);
+            z-index: 10000;
+            box-shadow: 0 0 8px #00ffcc, 0 0 15px #00ffcc, 0 0 25px rgba(0, 255, 204, 0.5);
+        }
+
+        .cursor-ring {
+            position: fixed;
+            width: 50px;
+            height: 50px;
+            border: 2px solid rgba(0, 255, 204, 0.6);
+            border-radius: 50%;
+            pointer-events: none;
+            transform: translate(-50%, -50%);
+            z-index: 9998;
+            transition: width 0.2s, height 0.2s, border-color 0.2s;
+        }
+
+        * {
+            cursor: none;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            background: linear-gradient(135deg, #00ffcc 0%, #00ccff 50%, #00ffcc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 40px rgba(0, 255, 204, 0.5);
+            margin-bottom: 5px;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #888;
+            margin-bottom: 30px;
+            font-size: 0.95em;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .settings-btn {
+            font-size: 1.2em;
+            background: none;
+            border: none;
+            cursor: pointer;
+            opacity: 0.5;
+            transition: opacity 0.3s;
+            padding: 5px;
+        }
+
+        .settings-btn:hover {
+            opacity: 1;
+        }
+
+        .main-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 12px 30px;
+            border: 1px solid rgba(0, 255, 204, 0.3);
+            border-radius: 4px;
+            background: rgba(0, 255, 204, 0.05);
+            color: #00ffcc;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-size: 1em;
+            position: relative;
+            overflow: hidden;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .tab-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 255, 204, 0.3), transparent);
+            transition: left 0.4s;
+            z-index: -1;
+        }
+
+        .tab-btn:hover {
+            color: #fff;
+            border-color: #00ffcc;
+            transform: translateY(-2px);
+            box-shadow: 0 0 20px rgba(0, 255, 204, 0.4), inset 0 0 20px rgba(0, 255, 204, 0.1);
+        }
+
+        .tab-btn:hover::before {
+            left: 100%;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, rgba(0, 255, 204, 0.2) 0%, rgba(0, 204, 255, 0.2) 100%);
+            color: #fff;
+            border-color: #00ffcc;
+            box-shadow: 0 0 25px rgba(0, 255, 204, 0.5), inset 0 0 15px rgba(0, 255, 204, 0.2);
+        }
+
+        .tab-btn.active::before {
+            left: 0;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .section {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .section h2 {
+            font-size: 1.2em;
+            margin-bottom: 20px;
+            color: #667eea;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .data-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: 1px solid rgba(0, 255, 204, 0.3);
+            border-radius: 4px;
+            font-size: 0.95em;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            background: rgba(0, 255, 204, 0.1);
+            color: #00ffcc;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 255, 204, 0.3), transparent);
+            transition: left 0.4s;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0 20px rgba(0, 255, 204, 0.4);
+            border-color: #00ffcc;
+        }
+
+        .btn:active {
+            transform: translateY(-1px);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, rgba(0, 255, 204, 0.3) 0%, rgba(0, 204, 255, 0.3) 100%);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 0 25px rgba(0, 255, 204, 0.5);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.05);
+            color: #00ffcc;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(0, 255, 204, 0.1);
+        }
+
+        .btn-export {
+            background: rgba(46, 204, 113, 0.2);
+            color: #2ecc71;
+        }
+
+        .btn-export:hover {
+            background: rgba(46, 204, 113, 0.3);
+        }
+
+        .btn-import {
+            background: rgba(241, 196, 15, 0.2);
+            color: #f1c40f;
+        }
+
+        .btn-import:hover {
+            background: rgba(241, 196, 15, 0.3);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-group label {
+            font-size: 0.9em;
+            color: #aaa;
+            margin-bottom: 8px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            padding: 12px 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+            font-size: 1em;
+            transition: all 0.3s;
+        }
+
+        .form-group select:hover,
+        .form-group textarea:hover {
+            border-color: rgba(102, 126, 234, 0.5);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: rgba(102, 126, 234, 0.8);
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 15px rgba(102, 126, 234, 0.2);
+        }
+
+        .form-group input[type="text"],
+        .form-group input[type="url"],
+        .form-group input[type="password"] {
+            padding: 12px 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+            font-size: 1em;
+            transition: all 0.3s;
+        }
+
+        .form-group input[type="text"]:hover,
+        .form-group input[type="url"]:hover,
+        .form-group input[type="password"]:hover {
+            border-color: rgba(102, 126, 234, 0.5);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .form-group input[type="text"]:focus,
+        .form-group input[type="url"]:focus,
+        .form-group input[type="password"]:focus {
+            outline: none;
+            border-color: rgba(102, 126, 234, 0.8);
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 15px rgba(102, 126, 234, 0.2);
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 60px;
+        }
+            background: #1a1a2e;
+            color: #fff;
+        }
+
+        .btn-row {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+            margin-bottom: 25px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px 15px 12px 40px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+            font-size: 1em;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.35-4.35'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: 12px center;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 10px 18px;
+            border: 1px solid rgba(0, 255, 204, 0.3);
+            border-radius: 4px;
+            background: rgba(0, 255, 204, 0.05);
+            color: #00ffcc;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-size: 0.9em;
+            position: relative;
+            overflow: hidden;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .filter-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 255, 204, 0.3), transparent);
+            transition: left 0.3s;
+            z-index: -1;
+        }
+
+        .filter-btn:hover {
+            color: #fff;
+            border-color: #00ffcc;
+            transform: translateY(-2px);
+            box-shadow: 0 0 15px rgba(0, 255, 204, 0.3);
+        }
+
+        .filter-btn:hover::before {
+            left: 100%;
+        }
+
+        .filter-btn.active {
+            background: linear-gradient(135deg, rgba(0, 255, 204, 0.3) 0%, rgba(0, 204, 255, 0.3) 100%);
+            color: #fff;
+            border-color: #00ffcc;
+            box-shadow: 0 0 15px rgba(0, 255, 204, 0.4);
+        }
+
+        .filter-btn.active::before {
+            left: 0;
+        }
+
+        .doc-count {
+            color: #888;
+            font-size: 0.9em;
+            margin-left: auto;
+        }
+
+        .documents-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .doc-card {
+            background: rgba(0, 20, 20, 0.8);
+            border-radius: 4px;
+            padding: 20px;
+            border: 1px solid rgba(0, 255, 204, 0.2);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .doc-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #00ffcc, transparent);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .doc-card::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, transparent 50%, rgba(0, 255, 204, 0.05) 50%);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .doc-card:hover {
+            transform: translateY(-5px) scale(1.01);
+            background: rgba(0, 40, 40, 0.9);
+            box-shadow: 0 0 30px rgba(0, 255, 204, 0.2), inset 0 0 20px rgba(0, 255, 204, 0.05);
+            border-color: rgba(0, 255, 204, 0.5);
+        }
+
+        .doc-card:hover::before {
+            opacity: 1;
+        }
+
+        .doc-card:hover::after {
+            opacity: 1;
+        }
+
+        .doc-card.archived {
+            opacity: 0.4;
+            background: rgba(0, 10, 10, 0.6);
+        }
+
+        .doc-card.archived:hover {
+            opacity: 0.7;
+        }
+
+        .doc-category {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75em;
+            margin-bottom: 12px;
+            background: rgba(102, 126, 234, 0.2);
+            color: #667eea;
+        }
+
+        .doc-title {
+            font-size: 1.15em;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #fff;
+        }
+
+        .doc-link {
+            display: block;
+            color: #64b5f6;
+            text-decoration: none;
+            font-size: 0.85em;
+            word-break: break-all;
+            margin-bottom: 10px;
+            padding: 8px;
+            background: rgba(100, 181, 246, 0.1);
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .doc-link:hover {
+            background: rgba(100, 181, 246, 0.2);
+            color: #90caf9;
+        }
+
+        .doc-note {
+            font-size: 0.85em;
+            color: #888;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+
+        .doc-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.75em;
+            color: #666;
+        }
+
+        .doc-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-icon {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85em;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-icon::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.4s, height 0.4s;
+        }
+
+        .btn-icon:hover::before {
+            width: 200%;
+            height: 200%;
+        }
+
+        .btn-icon:hover {
+            transform: scale(1.1);
+        }
+
+        .btn-icon:active {
+            transform: scale(0.95);
+        }
+
+        .btn-edit {
+            background: rgba(255, 193, 7, 0.2);
+            color: #ffc107;
+        }
+
+        .btn-edit:hover {
+            background: rgba(255, 193, 7, 0.3);
+        }
+
+        .btn-delete {
+            background: rgba(244, 67, 54, 0.2);
+            color: #f44336;
+        }
+
+        .btn-delete:hover {
+            background: rgba(244, 67, 54, 0.3);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+        }
+
+        .empty-state-icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+        }
+
+        .empty-state h3 {
+            font-size: 1.3em;
+            margin-bottom: 10px;
+            color: #888;
+        }
+
+        .empty-state p {
+            font-size: 0.95em;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: linear-gradient(145deg, #0a1515 0%, #051010 100%);
+            border-radius: 4px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            border: 1px solid rgba(0, 255, 204, 0.3);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8), 0 0 30px rgba(0, 255, 204, 0.1), inset 0 0 30px rgba(0, 255, 204, 0.02);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .modal-content:hover {
+            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.9), 0 0 40px rgba(0, 255, 204, 0.15), inset 0 0 40px rgba(0, 255, 204, 0.03);
+        }
+
+        .modal h3 {
+            color: #00ffcc;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            border-bottom: 1px solid rgba(0, 255, 204, 0.2);
+            padding-bottom: 10px;
+        }
+
+        .modal .btn-row {
+            margin-top: 20px;
+        }
+
+        .memo-list {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .memo-item {
+            background: rgba(0, 20, 20, 0.8);
+            border-radius: 4px;
+            padding: 15px 18px;
+            border: 1px solid rgba(0, 255, 204, 0.2);
+            margin-bottom: 12px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+
+        .memo-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 3px;
+            height: 100%;
+            background: linear-gradient(180deg, #00ffcc, #00ccff);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .memo-item:hover {
+            background: rgba(0, 40, 40, 0.9);
+            transform: translateY(-3px) scale(1.005);
+            box-shadow: 0 0 25px rgba(0, 255, 204, 0.2);
+            border-color: rgba(0, 255, 204, 0.5);
+        }
+
+        .memo-item:hover::before {
+            opacity: 1;
+        }
+
+        .memo-content {
+            font-size: 1em;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            word-break: break-word;
+            margin: 0 0 8px 0;
+            padding: 0;
+            display: block;
+        }
+
+        .memo-time {
+            font-size: 0.75em;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .memo-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .memo-pin {
+            display: inline-block;
+            font-size: 0.8em;
+            padding: 3px 8px;
+            border-radius: 10px;
+            background: rgba(255, 193, 7, 0.2);
+            color: #ffc107;
+            cursor: pointer;
+            margin-bottom: 8px;
+        }
+
+        .memo-pin:hover {
+            opacity: 0.8;
+        }
+
+        .memo-pin.pinned {
+            background: rgba(255, 193, 7, 0.4);
+        }
+
+        .memo-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+
+        .memo-tag {
+            background: rgba(102, 126, 234, 0.2);
+            color: #667eea;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.75em;
+        }
+
+        .memo-image {
+            max-width: 150px;
+            max-height: 120px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            object-fit: cover;
+        }
+
+        .memo-image:hover {
+            opacity: 0.8;
+        }
+
+        .process-section {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 30px;
+            margin-top: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .process-section h2 {
+            color: #667eea;
+            font-size: 1.2em;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .process-flow {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .process-item {
+            background: linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%);
+            border-radius: 12px;
+            padding: 20px;
+            border-left: 4px solid #764ba2;
+        }
+
+        .process-item h3 {
+            color: #764ba2;
+            font-size: 1.05em;
+            margin-bottom: 12px;
+        }
+
+        .process-item .steps {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .step {
+            background: #667eea;
+            color: #fff;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+        }
+
+        .arrow {
+            color: #667eea;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 1em;
+            z-index: 2000;
+            animation: slideUp 0.3s ease;
+        }
+
+        .toast.success {
+            background: rgba(46, 204, 113, 0.9);
+            color: #fff;
+        }
+
+        .toast.error {
+            background: rgba(244, 67, 54, 0.9);
+            color: #fff;
+        }
+
+        .toast.info {
+            background: rgba(102, 126, 234, 0.9);
+            color: #fff;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateX(-50%) translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+
+        .hidden-input {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .toolbar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .search-box {
+                width: 100%;
+            }
+
+            .filter-group {
+                justify-content: center;
+            }
+
+            .doc-count {
+                margin-left: 0;
+                text-align: center;
+            }
+
+            .documents-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .data-actions {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📚 我的工作台</h1>
+        <p class="subtitle">本地存储 · 导入导出共享 <button class="settings-btn" onclick="openDataModal()" title="数据管理">⚙️</button></p>
+
+        <div class="main-tabs">
+            <button class="tab-btn active" data-tab="docs">📄 文档导航</button>
+            <button class="tab-btn" data-tab="memos">📝 备忘录</button>
+            <button class="tab-btn" data-tab="process">📋 开票流程</button>
+        </div>
+
+        <div id="docs-tab" class="tab-content active">
+            <div class="toolbar">
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="搜索文档标题、链接或备注...">
+                </div>
+                <div class="filter-group" id="categoryFilters">
+                    <button class="filter-btn active" data-category="全部">全部</button>
+                </div>
+                <button class="filter-btn" onclick="openCategoryModal()" style="padding: 10px 15px;">⚙️</button>
+                <span class="doc-count" id="docCount">共 0 个文档</span>
+            </div>
+
+            <div id="documentsGrid" class="documents-grid"></div>
+
+            <div id="emptyState" class="empty-state" style="display: none;">
+                <div class="empty-state-icon">📂</div>
+                <h3>暂无文档</h3>
+                <p>点击下方"添加新文档"开始整理你的链接</p>
+            </div>
+
+            <div class="section" style="margin-top: 20px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; cursor: pointer;" onclick="toggleAddForm()">
+                    <h2>➕ 添加新文档</h2>
+                    <span id="addFormToggle" style="font-size: 1.5em; opacity: 0.6;">▾</span>
+                </div>
+                <form id="addForm" style="margin-top: 15px; display: none;">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>标题 *</label>
+                            <input type="text" id="title" placeholder="例如：伊利培训材料" required>
+                        </div>
+                        <div class="form-group">
+                            <label>分类 *</label>
+                            <select id="category" required>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group" style="flex: 1;">
+                            <label>链接 (二选一)</label>
+                            <input type="url" id="url" placeholder="https://...">
+                        </div>
+                        <div class="form-group" style="flex: 1;">
+                            <label>本地文件 (二选一)</label>
+                            <input type="file" id="localFile" style="font-size: 0.9em; padding: 8px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; color: #fff;">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group full-width">
+                            <label>备注</label>
+                            <input type="text" id="note" placeholder="简要说明...">
+                        </div>
+                    </div>
+                    <div class="btn-row">
+                        <button type="button" class="btn btn-secondary" onclick="clearForm()">清空</button>
+                        <button type="submit" class="btn btn-primary">添加</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div id="memos-tab" class="tab-content">
+            <div class="toolbar">
+                <div class="filter-group">
+                    <button class="filter-btn active" data-memo-filter="全部">全部</button>
+                    <button class="filter-btn" data-memo-filter="待办">⏳ 待办</button>
+                    <button class="filter-btn" data-memo-filter="已完成">✅ 已完成</button>
+                    <button class="filter-btn" data-memo-filter="已置顶">📌 已置顶</button>
+                </div>
+                <div class="filter-group" id="tagFilterGroup" style="margin-left: 10px;"></div>
+                <span class="doc-count" id="memoCount">共 0 条记录</span>
+            </div>
+
+            <div id="memoList" class="memo-list"></div>
+
+            <div id="memoEmptyState" class="empty-state" style="display: none;">
+                <div class="empty-state-icon">📝</div>
+                <h3>暂无记录</h3>
+                <p>点击下方输入框添加记录</p>
+            </div>
+
+            <div class="section" style="margin-top: 20px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; cursor: pointer; margin-bottom: 15px;" onclick="toggleMemoInput()">
+                    <h2>📝 添加备忘录</h2>
+                    <span id="memoInputToggle" style="font-size: 1.5em; opacity: 0.6;">▾</span>
+                </div>
+                <div class="memo-input-area" id="memoInputArea" style="display: none; gap: 15px; flex-direction: column;">
+                    <textarea id="memoInput" placeholder="输入你想记录的事情..." style="padding: 15px; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; background: rgba(255, 255, 255, 0.05); color: #fff; font-size: 1em; resize: vertical; min-height: 60px;"></textarea>
+                    <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                        <input type="text" id="memoTags" placeholder="标签 (用逗号分隔)" style="flex: 1; min-width: 150px; padding: 8px 12px; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; background: rgba(255, 255, 255, 0.05); color: #fff; font-size: 0.9em;">
+                        <label style="cursor: pointer; padding: 8px 15px; background: rgba(102, 126, 234, 0.2); border-radius: 8px; font-size: 0.9em;">📷 添加图片 <input type="file" id="memoImage" accept="image/*" style="display: none;" onchange="previewMemoImage(this)"></label>
+                    </div>
+                    <div id="memoImagePreview" style="display: none; margin-top: 10px;">
+                        <img id="memoImagePreviewImg" style="max-width: 200px; max-height: 150px; border-radius: 8px;">
+                        <button type="button" onclick="removeMemoImage()" style="margin-left: 10px; padding: 5px 10px; background: rgba(255, 100, 100, 0.2); border: none; border-radius: 5px; color: #ff6464; cursor: pointer;">删除图片</button>
+                    </div>
+                    <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 10px;">
+                        <button class="btn btn-secondary" onclick="clearMemoInput()">清空</button>
+                        <button class="btn btn-primary" onclick="addMemo()">添加</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="process-tab" class="tab-content">
+            <div class="process-section">
+                <h2>📝 开票流程</h2>
+                <div class="process-flow">
+                    <div class="process-item">
+                        <h3>👤 接待客服流程</h3>
+                        <div class="steps">
+                            <span class="step">消费者提供开票信息</span>
+                            <span class="arrow">→</span>
+                            <span class="step">客服核实</span>
+                            <span class="arrow">→</span>
+                            <span class="step">登记信息并告知开具时间</span>
+                            <span class="arrow">→</span>
+                            <span class="step">财务开具发票</span>
+                        </div>
+                    </div>
+                    <div class="process-item">
+                        <h3>👥 综合岗客服流程</h3>
+                        <div class="steps">
+                            <span class="step">每日从后台导出开票信息</span>
+                            <span class="arrow">→</span>
+                            <span class="step">客服核实</span>
+                            <span class="arrow">→</span>
+                            <span class="step">登记信息并告知开具时间</span>
+                            <span class="arrow">→</span>
+                            <span class="step">财务开具发票</span>
+                            <span class="arrow">→</span>
+                            <span class="step">安排留言回传信息</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="editModal">
+        <div class="modal-content">
+            <h3>✏️ 编辑文档</h3>
+            <form id="editForm">
+                <input type="hidden" id="editId">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>文档标题 *</label>
+                        <input type="text" id="editTitle" required>
+                    </div>
+                    <div class="form-group">
+                        <label>分类 *</label>
+                        <select id="editCategory" required>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group full-width">
+                        <label>链接地址 *</label>
+                        <input type="url" id="editUrl" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group full-width">
+                        <label>备注说明</label>
+                        <textarea id="editNote"></textarea>
+                    </div>
+                </div>
+                <div class="btn-row">
+                    <button type="button" class="btn btn-secondary" onclick="closeEditModal()">取消</button>
+                    <button type="submit" class="btn btn-primary">保存修改</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal" id="categoryModal">
+        <div class="modal-content" style="max-width: 400px;">
+            <h3>⚙️ 管理分类</h3>
+            <div style="margin-bottom: 20px;">
+                <div class="form-group">
+                    <label>添加新分类</label>
+                    <div style="display: flex; gap: 10px;">
+                        <input type="text" id="newCategoryInput" placeholder="输入分类名称..." style="flex: 1; padding: 12px 15px; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; background: rgba(255, 255, 255, 0.05); color: #fff; font-size: 1em;">
+                        <button class="btn btn-primary" onclick="addCategory()">添加</button>
+                    </div>
+                </div>
+            </div>
+            <div id="categoryList" style="max-height: 300px; overflow-y: auto;"></div>
+            <div class="btn-row" style="margin-top: 20px;">
+                <button class="btn btn-secondary" onclick="closeCategoryModal()">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="dataModal">
+        <div class="modal-content" style="max-width: 350px;">
+            <h3>💾 数据管理</h3>
+            <div style="display: flex; flex-direction: column; gap: 15px; margin-top: 20px;">
+                <button class="btn btn-export" onclick="exportData()">📤 导出数据</button>
+                <button class="btn btn-import" onclick="document.getElementById('importFile').click()">📥 导入数据</button>
+                <input type="file" id="importFile" class="hidden-input" accept=".json" onchange="importData(event)">
+            </div>
+            <div class="btn-row" style="margin-top: 25px;">
+                <button class="btn btn-secondary" onclick="closeDataModal()">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="imageModal">
+        <div class="modal-content" style="max-width: 90%; max-height: 90%; text-align: center;">
+            <img id="imageModalImg" style="max-width: 100%; max-height: 80vh; border-radius: 8px;">
+            <div class="btn-row" style="margin-top: 20px;">
+                <button class="btn btn-secondary" onclick="closeImageModal()">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="editMemoModal">
+        <div class="modal-content" style="max-width: 450px;">
+            <h3>✏️ 编辑备忘录</h3>
+            <div style="display: flex; flex-direction: column; gap: 15px; margin-top: 20px;">
+                <div>
+                    <label style="display: block; margin-bottom: 5px;">内容</label>
+                    <textarea id="editMemoContent" style="width: 100%; padding: 12px; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; background: rgba(255, 255, 255, 0.05); color: #fff; font-size: 1em; resize: vertical; min-height: 80px;"></textarea>
+                </div>
+                <div>
+                    <label style="display: block; margin-bottom: 5px;">标签 (用逗号分隔)</label>
+                    <input type="text" id="editMemoTags" style="width: 100%; padding: 10px 12px; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; background: rgba(255, 255, 255, 0.05); color: #fff; font-size: 1em;">
+                </div>
+                <div>
+                    <label style="display: block; margin-bottom: 5px;">图片</label>
+                    <div id="editMemoImagePreview" style="margin-bottom: 10px;"></div>
+                    <label style="cursor: pointer; padding: 8px 15px; background: rgba(102, 126, 234, 0.2); border-radius: 8px; font-size: 0.9em; display: inline-block;">
+                        📷 添加/更换图片
+                        <input type="file" id="editMemoImage" accept="image/*" style="display: none;" onchange="previewEditMemoImage(this)">
+                    </label>
+                    <button type="button" id="removeEditMemoImageBtn" onclick="removeEditMemoImage()" style="margin-left: 10px; padding: 8px 15px; background: rgba(255, 100, 100, 0.2); border: none; border-radius: 8px; color: #ff6464; cursor: pointer; display: none;">删除图片</button>
+                </div>
+            </div>
+            <input type="hidden" id="editMemoId">
+            <div class="btn-row" style="margin-top: 25px;">
+                <button class="btn btn-delete" onclick="confirmDeleteMemo()" style="background: rgba(255, 100, 100, 0.2);">🗑️ 删除</button>
+                <div style="flex: 1;"></div>
+                <button class="btn btn-secondary" onclick="closeEditMemoModal()">取消</button>
+                <button class="btn btn-primary" onclick="saveMemo()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const DATA_KEY = 'myWorkbenchData';
+        const DATA_FILE_VERSION = '1.0';
+
+        let documents = [];
+        let memos = [];
+        let categories = ['培训', '排班', '话术', '开票', '财务', '人事', '技术', '其他'];
+        let currentFilter = '全部';
+        let searchTerm = '';
+        let currentMemoFilter = '全部';
+        let currentTagFilter = null;
+
+        function getAllTags() {
+            const tags = new Set();
+            memos.forEach(m => {
+                if (m.tags && m.tags.length > 0) {
+                    m.tags.forEach(t => tags.add(t));
+                }
+            });
+            return Array.from(tags);
+        }
+
+        function renderTagFilter() {
+            const container = document.getElementById('tagFilterGroup');
+            const tags = getAllTags();
+            if (tags.length === 0) {
+                container.innerHTML = '';
+                return;
+            }
+            container.innerHTML = tags.map(tag =>
+                `<button class="filter-btn ${currentTagFilter === tag ? 'active' : ''}" data-tag-filter="${escapeHtml(tag)}" style="font-size: 0.85em;">#${escapeHtml(tag)}</button>`
+            ).join('');
+        }
+
+        function loadData() {
+            const stored = localStorage.getItem(DATA_KEY);
+            if (stored) {
+                try {
+                    const data = JSON.parse(stored);
+                    documents = data.documents || [];
+                    memos = data.memos || [];
+                    categories = data.categories || ['培训', '排班', '话术', '开票', '财务', '人事', '技术', '其他'];
+                } catch (e) {
+                    console.error('Failed to load data:', e);
+                    initDefaultData();
+                }
+            } else {
+                initDefaultData();
+            }
+        }
+
+        function initDefaultData() {
+            documents = [];
+            memos = [];
+            categories = ['培训', '排班', '话术', '开票', '财务', '人事', '技术', '其他'];
+            saveData();
+        }
+
+        function saveData() {
+            const data = {
+                version: DATA_FILE_VERSION,
+                documents: documents,
+                memos: memos,
+                categories: categories,
+                lastModified: new Date().toISOString()
+            };
+            localStorage.setItem(DATA_KEY, JSON.stringify(data));
+        }
+
+        function exportData() {
+            const data = {
+                version: DATA_FILE_VERSION,
+                documents: documents,
+                memos: memos,
+                categories: categories,
+                exportedAt: new Date().toISOString()
+            };
+
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `工作台数据_${new Date().toISOString().slice(0, 10)}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            showToast('数据已导出！', 'success');
+        }
+
+        function importData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+
+                    if (!data.documents || !Array.isArray(data.documents)) {
+                        throw new Error('Invalid data format');
+                    }
+
+                    const confirmImport = confirm(
+                        `发现数据文件，包含：\n` +
+                        `- ${data.documents.length} 个文档\n` +
+                        `- ${(data.memos || []).length} 条备忘录\n` +
+                        `- ${(data.categories || []).length} 个分类\n\n` +
+                        `导入将覆盖当前所有数据，确定继续吗？`
+                    );
+
+                    if (confirmImport) {
+                        documents = data.documents || [];
+                        memos = data.memos || [];
+                        categories = data.categories || ['培训', '排班', '话术', '开票', '财务', '人事', '技术', '其他'];
+
+                        if (currentFilter !== '全部' && !categories.includes(currentFilter)) {
+                            currentFilter = '全部';
+                        }
+
+                        saveData();
+                        renderAll();
+                        showToast('数据导入成功！', 'success');
+                    }
+                } catch (err) {
+                    console.error('Import error:', err);
+                    showToast('导入失败：文件格式错误', 'error');
+                }
+            };
+            reader.readAsText(file);
+
+            event.target.value = '';
+        }
+
+        function showToast(message, type = 'info') {
+            const existing = document.querySelector('.toast');
+            if (existing) existing.remove();
+
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        function getCategoryEmoji(category) {
+            const emojiMap = {
+                '培训': '🎓', '排班': '📅', '话术': '💬', '开票': '💰',
+                '财务': '📊', '人事': '👥', '技术': '💻', '其他': '📄'
+            };
+            return emojiMap[category] || '📄';
+        }
+
+        function renderCategoryOptions() {
+            const selects = [
+                document.getElementById('category'),
+                document.getElementById('editCategory')
+            ];
+
+            selects.forEach(select => {
+                if (!select) return;
+                const currentValue = select.value;
+                select.innerHTML = categories.map(cat =>
+                    `<option value="${escapeHtml(cat)}">${getCategoryEmoji(cat)} ${escapeHtml(cat)}</option>`
+                ).join('');
+                if (categories.includes(currentValue)) {
+                    select.value = currentValue;
+                }
+            });
+        }
+
+        function renderCategoryFilters() {
+            const container = document.getElementById('categoryFilters');
+            if (!container) return;
+
+            container.innerHTML = [
+                `<button class="filter-btn ${currentFilter === '全部' ? 'active' : ''}" data-category="全部">全部</button>`,
+                ...categories.map(cat =>
+                    `<button class="filter-btn ${currentFilter === cat ? 'active' : ''}" data-category="${escapeHtml(cat)}">${getCategoryEmoji(cat)} ${escapeHtml(cat)}</button>`
+                )
+            ].join('');
+        }
+
+        function getFilteredDocuments() {
+            let filtered = documents;
+
+            if (currentFilter !== '全部') {
+                filtered = filtered.filter(d => d.category === currentFilter);
+            }
+
+            if (searchTerm) {
+                const term = searchTerm.toLowerCase();
+                filtered = filtered.filter(d =>
+                    d.title.toLowerCase().includes(term) ||
+                    d.url.toLowerCase().includes(term) ||
+                    (d.note && d.note.toLowerCase().includes(term))
+                );
+            }
+
+            const pinned = filtered.filter(d => d.pinned);
+            const unpinned = filtered.filter(d => !d.pinned);
+
+            pinned.sort((a, b) => (a.order || 0) - (b.order || 0));
+            unpinned.sort((a, b) => (a.order || 0) - (b.order || 0));
+
+            return [...pinned, ...unpinned];
+        }
+
+        function renderDocuments() {
+            const grid = document.getElementById('documentsGrid');
+            const emptyState = document.getElementById('emptyState');
+            const docCount = document.getElementById('docCount');
+
+            const filtered = getFilteredDocuments();
+
+            docCount.textContent = `共 ${filtered.length} 个文档`;
+
+            if (documents.length === 0) {
+                grid.style.display = 'none';
+                emptyState.style.display = 'block';
+                return;
+            }
+
+            grid.style.display = 'grid';
+            emptyState.style.display = 'none';
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="empty-state" style="grid-column: 1 / -1;">
+                        <div class="empty-state-icon">🔍</div>
+                        <h3>没有找到匹配的文档</h3>
+                        <p>尝试调整搜索条件或筛选器</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = filtered.map((doc, index) => {
+                const emoji = getCategoryEmoji(doc.category);
+                const isLocal = doc.isLocal || doc.url.startsWith('files/');
+                const linkIcon = isLocal ? '📁' : '🔗';
+                const linkTarget = isLocal ? doc.url : doc.url;
+                const linkDisplay = isLocal ? doc.url.replace('files/', '') : doc.url;
+
+                return `
+                    <div class="doc-card ${doc.archived ? 'archived' : ''}" draggable="true" data-id="${doc.id}" data-index="${index}" onclick="toggleDocArchive('${doc.id}')">
+                        <span class="doc-category">${emoji} ${doc.category}</span>
+                        <div class="doc-title">⋮⋮ ${escapeHtml(doc.title)}</div>
+                        <a href="${escapeHtml(linkTarget)}" class="doc-link" target="_blank" title="${escapeHtml(doc.url)}" onclick="event.stopPropagation()">
+                            ${linkIcon} ${escapeHtml(linkDisplay)}
+                        </a>
+                        ${doc.note ? `<div class="doc-note">${escapeHtml(doc.note)}</div>` : ''}
+                        <div class="doc-meta">
+                            <span>${new Date(doc.createdAt).toLocaleString('zh-CN')}</span>
+                            ${doc.archived ? '<span style="color: #666;">已归档</span>' : ''}
+                            ${isLocal ? '<span style="color: #667eea;">本地文件</span>' : ''}
+                            <div class="doc-actions">
+                                <button class="btn-icon ${doc.pinned ? 'btn-primary' : ''}" onclick="event.stopPropagation(); toggleDocPin('${doc.id}')" title="置顶">📌</button>
+                                <button class="btn-icon btn-edit" onclick="event.stopPropagation(); openEditModal('${doc.id}')">编辑</button>
+                                <button class="btn-icon btn-delete" onclick="event.stopPropagation(); deleteDocument('${doc.id}')">删除</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            document.querySelectorAll('.doc-card').forEach(card => {
+                card.addEventListener('dragstart', handleDocDragStart);
+                card.addEventListener('dragover', handleDocDragOver);
+                card.addEventListener('drop', handleDocDrop);
+                card.addEventListener('dragend', handleDocDragEnd);
+            });
+        }
+
+        let draggedDocId = null;
+        let draggedDocIndex = null;
+
+        function handleDocDragStart(e) {
+            draggedDocId = e.target.dataset.id;
+            draggedDocIndex = parseInt(e.target.dataset.index);
+            e.target.style.opacity = '0.5';
+        }
+
+        function handleDocDragOver(e) {
+            e.preventDefault();
+            e.target.style.background = 'rgba(102, 126, 234, 0.3)';
+        }
+
+        function handleDocDrop(e) {
+            e.preventDefault();
+            const targetCard = e.target.closest('.doc-card');
+            if (!targetCard) return;
+
+            const targetId = targetCard.dataset.id;
+            const targetIndex = parseInt(targetCard.dataset.index);
+
+            if (draggedDocId && draggedDocId !== targetId) {
+                const draggedDoc = documents.find(d => d.id === draggedDocId);
+                const targetDoc = documents.find(d => d.id === targetId);
+
+                if (draggedDoc && targetDoc && draggedDoc.category === targetDoc.category) {
+                    draggedDoc.order = targetIndex;
+                    documents.forEach((d, i) => {
+                        if (d.id !== draggedDocId && d.category === targetDoc.category) {
+                            if (i >= targetIndex) {
+                                d.order = i + 1;
+                            }
+                        }
+                    });
+                }
+
+                saveData();
+                renderDocuments();
+            }
+
+            targetCard.style.background = '';
+        }
+
+        function handleDocDragEnd(e) {
+            e.target.style.opacity = '1';
+            document.querySelectorAll('.doc-card').forEach(card => {
+                card.style.background = '';
+            });
+            draggedDocId = null;
+            draggedDocIndex = null;
+        }
+
+        function toggleDocPin(id) {
+            const doc = documents.find(d => d.id === id);
+            if (doc) {
+                doc.pinned = !doc.pinned;
+                if (doc.pinned) {
+                    doc.order = -1;
+                } else {
+                    doc.order = undefined;
+                }
+                saveData();
+                renderDocuments();
+                showToast(doc.pinned ? '已置顶' : '已取消置顶', 'success');
+            }
+        }
+
+        function toggleDocArchive(id) {
+            const doc = documents.find(d => d.id === id);
+            if (doc) {
+                doc.archived = !doc.archived;
+                saveData();
+                renderDocuments();
+                showToast(doc.archived ? '已归档' : '已取消归档', 'info');
+            }
+        }
+
+        function getFilteredMemos() {
+            let filtered = memos;
+
+            if (currentMemoFilter === '待办') {
+                filtered = filtered.filter(m => m.status === '待办');
+            } else if (currentMemoFilter === '已完成') {
+                filtered = filtered.filter(m => m.status === '已完成');
+            } else if (currentMemoFilter === '已置顶') {
+                filtered = filtered.filter(m => m.pinned);
+            }
+
+            if (currentTagFilter) {
+                filtered = filtered.filter(m => m.tags && m.tags.includes(currentTagFilter));
+            }
+
+            const pinned = filtered.filter(m => m.pinned);
+            const unpinned = filtered.filter(m => !m.pinned);
+
+            pinned.sort((a, b) => (a.order || 0) - (b.order || 0));
+            unpinned.sort((a, b) => (a.order || 0) - (b.order || 0));
+
+            return [...pinned, ...unpinned];
+        }
+
+        function renderMemos() {
+            const list = document.getElementById('memoList');
+            const emptyState = document.getElementById('memoEmptyState');
+            const memoCount = document.getElementById('memoCount');
+
+            const filtered = getFilteredMemos();
+            renderTagFilter();
+
+            memoCount.textContent = `共 ${filtered.length} 条记录`;
+
+            if (memos.length === 0) {
+                list.style.display = 'none';
+                emptyState.style.display = 'block';
+                return;
+            }
+
+            list.style.display = 'flex';
+            emptyState.style.display = 'none';
+
+            if (filtered.length === 0) {
+                list.innerHTML = `
+                    <div class="empty-state" style="width: 100%;">
+                        <div class="empty-state-icon">🔍</div>
+                        <h3>没有找到匹配的记录</h3>
+                        <p>尝试调整筛选条件</p>
+                    </div>
+                `;
+                return;
+            }
+
+            list.innerHTML = filtered.map((memo, index) => `
+                <div class="memo-item" draggable="true" data-id="${memo.id}" data-index="${index}" style="${memo.pinned ? 'border-left: 4px solid #ffc107;' : ''}">
+                    <span style="cursor: grab; opacity: 0.5; margin-right: 8px; user-select: none;">⋮⋮</span>
+                    ${memo.pinned ? '<span class="memo-pin pinned" onclick="toggleMemoPin(\'' + memo.id + '\')">📌 已置顶</span>' : '<span class="memo-pin" onclick="toggleMemoPin(\'' + memo.id + '\')">📌 置顶</span>'}
+                    ${memo.tags && memo.tags.length > 0 ? '<div class="memo-tags">' + memo.tags.map(tag => '<span class="memo-tag">' + escapeHtml(tag) + '</span>').join('') + '</div>' : ''}
+                    ${memo.image ? '<img src="' + memo.image + '" class="memo-image" onclick="showImageModal(\'' + memo.id + '\')">' : ''}
+                    <div class="memo-content" onclick="toggleMemoStatus('${memo.id}')" style="${memo.status === '已完成' ? 'text-decoration: line-through; opacity: 0.6; cursor: pointer;' : 'cursor: pointer;'}">${escapeHtml(memo.content)}</div>
+                    <div class="memo-time">${new Date(memo.createdAt).toLocaleString('zh-CN')}</div>
+                    <div class="memo-actions">
+                        <button class="btn-icon btn-edit" onclick="openEditMemoModal('${memo.id}')">✏️</button>
+                        <button class="btn-icon ${memo.status === '已完成' ? 'btn-edit' : ''}" onclick="toggleMemoStatus('${memo.id}')" style="${memo.status === '待办' ? 'background: rgba(46, 204, 113, 0.2); color: #2ecc71;' : ''}">
+                            ${memo.status === '已完成' ? '↩️' : '✅'}
+                        </button>
+                        <button class="btn-icon btn-delete" onclick="deleteMemo('${memo.id}')">🗑️</button>
+                    </div>
+                </div>
+            `).join('');
+
+            document.querySelectorAll('.memo-item').forEach(item => {
+                item.addEventListener('dragstart', handleMemoDragStart);
+                item.addEventListener('dragover', handleMemoDragOver);
+                item.addEventListener('drop', handleMemoDragDrop);
+                item.addEventListener('dragend', handleMemoDragEnd);
+            });
+        }
+
+        let draggedMemoId = null;
+        let draggedMemoIndex = null;
+
+        function handleMemoDragStart(e) {
+            draggedMemoId = e.target.dataset.id;
+            draggedMemoIndex = parseInt(e.target.dataset.index);
+            e.target.style.opacity = '0.5';
+        }
+
+        function handleMemoDragOver(e) {
+            e.preventDefault();
+            e.target.closest('.memo-item').style.background = 'rgba(102, 126, 234, 0.3)';
+        }
+
+        function handleMemoDragDrop(e) {
+            e.preventDefault();
+            const targetItem = e.target.closest('.memo-item');
+            if (!targetItem) return;
+
+            const targetId = targetItem.dataset.id;
+            const targetIndex = parseInt(targetItem.dataset.index);
+
+            if (draggedMemoId && draggedMemoId !== targetId) {
+                const draggedMemo = memos.find(m => m.id === draggedMemoId);
+                const targetMemo = memos.find(m => m.id === targetId);
+
+                if (draggedMemo && targetMemo) {
+                    const draggedPinned = draggedMemo.pinned;
+                    const targetPinned = targetMemo.pinned;
+
+                    if (draggedPinned === targetPinned) {
+                        draggedMemo.order = targetIndex;
+                        memos.forEach((m, i) => {
+                            if (m.id !== draggedMemoId && m.pinned === targetPinned) {
+                                if (i >= targetIndex) {
+                                    m.order = i + 1;
+                                }
+                            }
+                        });
+                    }
+                }
+
+                saveData();
+                renderMemos();
+            }
+
+            targetItem.style.background = '';
+        }
+
+        function handleMemoDragEnd(e) {
+            e.target.style.opacity = '1';
+            document.querySelectorAll('.memo-item').forEach(item => {
+                item.style.background = '';
+            });
+            draggedMemoId = null;
+            draggedMemoIndex = null;
+        }
+
+        function renderAll() {
+            renderCategoryOptions();
+            renderCategoryFilters();
+            renderDocuments();
+            renderMemos();
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function toggleMemoInput() {
+            const area = document.getElementById('memoInputArea');
+            const toggle = document.getElementById('memoInputToggle');
+            if (area.style.display === 'none') {
+                area.style.display = 'flex';
+                toggle.textContent = '▾';
+            } else {
+                area.style.display = 'none';
+                toggle.textContent = '▸';
+            }
+        }
+
+        function toggleAddForm() {
+            const form = document.getElementById('addForm');
+            const toggle = document.getElementById('addFormToggle');
+            if (form.style.display === 'none') {
+                form.style.display = 'block';
+                toggle.textContent = '▾';
+            } else {
+                form.style.display = 'none';
+                toggle.textContent = '▸';
+            }
+        }
+
+        function clearForm() {
+            document.getElementById('addForm').reset();
+        }
+
+        function addDocument(title, category, url, note, isLocal = false) {
+            const newDoc = {
+                id: Date.now().toString(),
+                title: title,
+                category: category,
+                url: url,
+                note: note,
+                isLocal: isLocal,
+                createdAt: new Date().toISOString()
+            };
+
+            documents.unshift(newDoc);
+            saveData();
+            renderDocuments();
+            showToast('文档添加成功！', 'success');
+        }
+
+        async function copyLocalFile(file) {
+            const fileName = Date.now() + '_' + file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+
+            if ('showDirectoryPicker' in window) {
+                try {
+                    const dirHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
+                    const fileHandle = await dirHandle.getFileHandle(fileName, { create: true });
+                    const writable = await fileHandle.createWritable();
+                    await writable.write(file);
+                    await writable.close();
+                    return fileName;
+                } catch (err) {
+                    if (err.name === 'AbortError') {
+                        return null;
+                    }
+                    console.error(err);
+                    showToast('文件保存失败: ' + err.message, 'error');
+                    return null;
+                }
+            } else {
+                const blob = new Blob([await file.arrayBuffer()], { type: file.type });
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(blob);
+                link.download = fileName;
+                link.click();
+                URL.revokeObjectURL(link.href);
+                showToast('请将下载的文件移动到 files 文件夹', 'info');
+                return fileName;
+            }
+        }
+
+        function updateDocument(id, title, category, url, note) {
+            const index = documents.findIndex(d => d.id === id);
+            if (index !== -1) {
+                documents[index] = { ...documents[index], title, category, url, note };
+                saveData();
+                renderDocuments();
+            }
+        }
+
+        function deleteDocument(id) {
+            if (!confirm('确定要删除这个文档吗？')) return;
+            documents = documents.filter(d => d.id !== id);
+            saveData();
+            renderDocuments();
+            showToast('文档已删除', 'info');
+        }
+
+        async function addMemo() {
+            const input = document.getElementById('memoInput');
+            const content = input.value.trim();
+            const tagsInput = document.getElementById('memoTags');
+            const tags = tagsInput.value.trim();
+            const imageInput = document.getElementById('memoImage');
+
+            if (!content) {
+                showToast('请输入内容', 'error');
+                return;
+            }
+
+            const newMemo = {
+                id: Date.now().toString(),
+                content: content,
+                tags: tags ? tags.split(',').map(t => t.trim()).filter(t => t) : [],
+                image: imageInput.files[0] ? await toBase64(imageInput.files[0]) : null,
+                status: '待办',
+                pinned: false,
+                createdAt: new Date().toISOString()
+            };
+
+            memos.unshift(newMemo);
+            clearMemoInput();
+            saveData();
+            renderMemos();
+            showToast('备忘录已添加！', 'success');
+        }
+
+        function clearMemoInput() {
+            document.getElementById('memoInput').value = '';
+            document.getElementById('memoTags').value = '';
+            document.getElementById('memoImage').value = '';
+            document.getElementById('memoImagePreview').style.display = 'none';
+        }
+
+        function previewMemoImage(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('memoImagePreviewImg').src = e.target.result;
+                    document.getElementById('memoImagePreview').style.display = 'block';
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function removeMemoImage() {
+            document.getElementById('memoImage').value = '';
+            document.getElementById('memoImagePreview').style.display = 'none';
+        }
+
+        function toBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function toggleMemoStatus(id) {
+            const memo = memos.find(m => m.id === id);
+            if (!memo) return;
+
+            memo.status = memo.status === '待办' ? '已完成' : '待办';
+            saveData();
+            renderMemos();
+        }
+
+        function toggleMemoPin(id) {
+            const memo = memos.find(m => m.id === id);
+            if (!memo) return;
+
+            memo.pinned = !memo.pinned;
+            saveData();
+            renderMemos();
+        }
+
+        function deleteMemo(id) {
+            if (!confirm('确定要删除这条记录吗？')) return;
+            memos = memos.filter(m => m.id !== id);
+            saveData();
+            renderMemos();
+            showToast('备忘录已删除', 'info');
+        }
+
+        function openEditModal(id) {
+            const doc = documents.find(d => d.id === id);
+            if (!doc) return;
+
+            document.getElementById('editId').value = doc.id;
+            document.getElementById('editTitle').value = doc.title;
+            document.getElementById('editCategory').value = doc.category;
+            document.getElementById('editUrl').value = doc.url;
+            document.getElementById('editNote').value = doc.note || '';
+
+            document.getElementById('editModal').classList.add('active');
+        }
+
+        function closeEditModal() {
+            document.getElementById('editModal').classList.remove('active');
+        }
+
+        function openCategoryModal() {
+            renderCategoryList();
+            document.getElementById('categoryModal').classList.add('active');
+        }
+
+        function closeCategoryModal() {
+            document.getElementById('categoryModal').classList.remove('active');
+            document.getElementById('newCategoryInput').value = '';
+        }
+
+        function openDataModal() {
+            document.getElementById('dataModal').classList.add('active');
+        }
+
+        function closeDataModal() {
+            document.getElementById('dataModal').classList.remove('active');
+        }
+
+        function showImageModal(memoId) {
+            const memo = memos.find(m => m.id === memoId);
+            if (memo && memo.image) {
+                document.getElementById('imageModalImg').src = memo.image;
+                document.getElementById('imageModal').classList.add('active');
+            }
+        }
+
+        function closeImageModal() {
+            document.getElementById('imageModal').classList.remove('active');
+        }
+
+        let memoImageForEdit = null;
+
+        function openEditMemoModal(id) {
+            const memo = memos.find(m => m.id === id);
+            if (!memo) return;
+
+            document.getElementById('editMemoId').value = id;
+            document.getElementById('editMemoContent').value = memo.content;
+            document.getElementById('editMemoTags').value = memo.tags ? memo.tags.join(', ') : '';
+            memoImageForEdit = memo.image;
+
+            if (memo.image) {
+                document.getElementById('editMemoImagePreview').innerHTML = '<img src="' + memo.image + '" style="max-width: 120px; max-height: 100px; border-radius: 8px;">';
+                document.getElementById('removeEditMemoImageBtn').style.display = 'inline-block';
+            } else {
+                document.getElementById('editMemoImagePreview').innerHTML = '';
+                document.getElementById('removeEditMemoImageBtn').style.display = 'none';
+            }
+
+            document.getElementById('editMemoModal').classList.add('active');
+        }
+
+        function previewEditMemoImage(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = async function(e) {
+                    memoImageForEdit = e.target.result;
+                    document.getElementById('editMemoImagePreview').innerHTML = '<img src="' + memoImageForEdit + '" style="max-width: 120px; max-height: 100px; border-radius: 8px;">';
+                    document.getElementById('removeEditMemoImageBtn').style.display = 'inline-block';
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function removeEditMemoImage() {
+            memoImageForEdit = null;
+            document.getElementById('editMemoImagePreview').innerHTML = '';
+            document.getElementById('editMemoImage').value = '';
+            document.getElementById('removeEditMemoImageBtn').style.display = 'none';
+        }
+
+        function closeEditMemoModal() {
+            document.getElementById('editMemoModal').classList.remove('active');
+            memoImageForEdit = null;
+        }
+
+        async function saveMemo() {
+            const id = document.getElementById('editMemoId').value;
+            const content = document.getElementById('editMemoContent').value.trim();
+            const tagsStr = document.getElementById('editMemoTags').value.trim();
+
+            if (!content) {
+                showToast('请输入内容', 'error');
+                return;
+            }
+
+            const index = memos.findIndex(m => m.id === id);
+            if (index !== -1) {
+                memos[index].content = content;
+                memos[index].tags = tagsStr ? tagsStr.split(',').map(t => t.trim()).filter(t => t) : [];
+                memos[index].image = memoImageForEdit;
+                saveData();
+                renderMemos();
+                closeEditMemoModal();
+                showToast('备忘录已更新！', 'success');
+            }
+        }
+
+        function confirmDeleteMemo() {
+            const id = document.getElementById('editMemoId').value;
+            if (confirm('确定要删除这条备忘录吗？')) {
+                deleteMemo(id);
+                closeEditMemoModal();
+            }
+        }
+
+        function renderCategoryList() {
+            const container = document.getElementById('categoryList');
+            container.innerHTML = categories.map((cat, index) => `
+                <div class="category-item" draggable="true" data-index="${index}" style="display: flex; justify-content: space-between; align-items: center; padding: 10px; background: rgba(255,255,255,0.05); border-radius: 8px; margin-bottom: 10px; cursor: grab;">
+                    <span style="cursor: grab;">⋮⋮ ${getCategoryEmoji(cat)} ${escapeHtml(cat)}</span>
+                    <button class="btn-icon btn-delete" onclick="deleteCategory('${escapeHtml(cat)}')">删除</button>
+                </div>
+            `).join('');
+
+            document.querySelectorAll('.category-item').forEach(item => {
+                item.addEventListener('dragstart', handleCategoryDragStart);
+                item.addEventListener('dragover', handleCategoryDragOver);
+                item.addEventListener('drop', handleCategoryDrop);
+                item.addEventListener('dragend', handleCategoryDragEnd);
+            });
+        }
+
+        let draggedCategoryIndex = null;
+
+        function handleCategoryDragStart(e) {
+            draggedCategoryIndex = parseInt(e.target.dataset.index);
+            e.target.style.opacity = '0.5';
+        }
+
+        function handleCategoryDragOver(e) {
+            e.preventDefault();
+            e.target.closest('.category-item').style.background = 'rgba(102, 126, 234, 0.3)';
+        }
+
+        function handleCategoryDrop(e) {
+            e.preventDefault();
+            const targetItem = e.target.closest('.category-item');
+            const targetIndex = parseInt(targetItem.dataset.index);
+
+            if (draggedCategoryIndex !== null && draggedCategoryIndex !== targetIndex) {
+                const [movedItem] = categories.splice(draggedCategoryIndex, 1);
+                categories.splice(targetIndex, 0, movedItem);
+                saveData();
+                renderCategoryList();
+                renderCategoryFilters();
+            }
+
+            targetItem.style.background = 'rgba(255,255,255,0.05)';
+        }
+
+        function handleCategoryDragEnd(e) {
+            e.target.style.opacity = '1';
+            document.querySelectorAll('.category-item').forEach(item => {
+                item.style.background = 'rgba(255,255,255,0.05)';
+            });
+            draggedCategoryIndex = null;
+        }
+
+        function addCategory() {
+            const input = document.getElementById('newCategoryInput');
+            const name = input.value.trim();
+
+            if (!name) {
+                showToast('请输入分类名称', 'error');
+                return;
+            }
+
+            if (categories.includes(name)) {
+                showToast('该分类已存在', 'error');
+                return;
+            }
+
+            categories.push(name);
+            saveData();
+            renderCategoryOptions();
+            renderCategoryFilters();
+            renderCategoryList();
+            input.value = '';
+            showToast('分类添加成功！', 'success');
+        }
+
+        function deleteCategory(name) {
+            const docsInCategory = documents.filter(d => d.category === name);
+
+            if (docsInCategory.length > 0) {
+                if (!confirm(`该分类下有 ${docsInCategory.length} 个文档，删除后这些文档将变为"其他"分类，确定删除吗？`)) {
+                    return;
+                }
+                docsInCategory.forEach(doc => {
+                    doc.category = '其他';
+                });
+            } else {
+                if (!confirm(`确定要删除分类"${name}"吗？`)) {
+                    return;
+                }
+            }
+
+            categories = categories.filter(c => c !== name);
+            if (!categories.includes('其他')) {
+                categories.push('其他');
+            }
+
+            if (currentFilter === name) {
+                currentFilter = '全部';
+            }
+
+            saveData();
+            renderCategoryOptions();
+            renderCategoryFilters();
+            renderCategoryList();
+            renderDocuments();
+            showToast('分类已删除', 'info');
+        }
+
+        document.getElementById('addForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const title = document.getElementById('title').value.trim();
+            const category = document.getElementById('category').value;
+            const url = document.getElementById('url').value.trim();
+            const note = document.getElementById('note').value.trim();
+            const fileInput = document.getElementById('localFile');
+
+            if (!title || !category) {
+                showToast('请填写标题和分类', 'error');
+                return;
+            }
+
+            if (url) {
+                addDocument(title, category, url, note);
+                clearForm();
+            } else if (fileInput.files.length > 0) {
+                const file = fileInput.files[0];
+                const fileName = await copyLocalFile(file);
+                if (fileName) {
+                    addDocument(title, category, 'files/' + fileName, note, true);
+                    clearForm();
+                }
+            } else {
+                showToast('请填写链接或上传文件', 'error');
+            }
+        });
+
+        document.getElementById('editForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const id = document.getElementById('editId').value;
+            const title = document.getElementById('editTitle').value.trim();
+            const category = document.getElementById('editCategory').value;
+            const url = document.getElementById('editUrl').value.trim();
+            const note = document.getElementById('editNote').value.trim();
+
+            if (title && category && url && id) {
+                updateDocument(id, title, category, url, note);
+                closeEditModal();
+                showToast('文档已更新！', 'success');
+            }
+        });
+
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            searchTerm = e.target.value.trim();
+            renderDocuments();
+        });
+
+        document.getElementById('categoryFilters').addEventListener('click', (e) => {
+            const btn = e.target.closest('.filter-btn[data-category]');
+            if (!btn) return;
+            document.querySelectorAll('.filter-btn[data-category]').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentFilter = btn.dataset.category;
+            renderDocuments();
+        });
+
+        document.querySelectorAll('.filter-btn[data-memo-filter]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.filter-btn[data-memo-filter]').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentMemoFilter = btn.dataset.memoFilter;
+                currentTagFilter = null;
+                renderMemos();
+            });
+        });
+
+        document.addEventListener('click', (e) => {
+            if (e.target.matches('.filter-btn[data-tag-filter]')) {
+                const tag = e.target.dataset.tagFilter;
+                if (currentTagFilter === tag) {
+                    currentTagFilter = null;
+                } else {
+                    currentTagFilter = tag;
+                }
+                renderMemos();
+            }
+        });
+
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+
+                document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+                document.getElementById(btn.dataset.tab + '-tab').classList.add('active');
+            });
+        });
+
+        document.getElementById('editModal').addEventListener('click', (e) => {
+            if (e.target.id === 'editModal') {
+                closeEditModal();
+            }
+        });
+
+        document.getElementById('categoryModal').addEventListener('click', (e) => {
+            if (e.target.id === 'categoryModal') {
+                closeCategoryModal();
+            }
+        });
+
+        document.getElementById('dataModal').addEventListener('click', (e) => {
+            if (e.target.id === 'dataModal') {
+                closeDataModal();
+            }
+        });
+
+        document.getElementById('imageModal').addEventListener('click', (e) => {
+            if (e.target.id === 'imageModal') {
+                closeImageModal();
+            }
+        });
+
+        document.getElementById('memoInput').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                addMemo();
+            }
+        });
+
+        document.getElementById('newCategoryInput').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                addCategory();
+            }
+        });
+
+        loadData();
+        renderAll();
+
+        const cursorGlow = document.createElement('div');
+        cursorGlow.className = 'cursor-glow';
+        document.body.appendChild(cursorGlow);
+
+        const cursorDot = document.createElement('div');
+        cursorDot.className = 'cursor-dot';
+        document.body.appendChild(cursorDot);
+
+        const cursorRing = document.createElement('div');
+        cursorRing.className = 'cursor-ring';
+        document.body.appendChild(cursorRing);
+
+        let mouseX = 0, mouseY = 0;
+        let glowX = 0, glowY = 0;
+        let dotX = 0, dotY = 0;
+        let ringX = 0, ringY = 0;
+
+        document.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+        });
+
+        document.addEventListener('mouseenter', () => {
+            cursorGlow.style.opacity = '1';
+            cursorDot.style.opacity = '1';
+            cursorRing.style.opacity = '1';
+        });
+
+        document.addEventListener('mouseleave', () => {
+            cursorGlow.style.opacity = '0';
+            cursorDot.style.opacity = '0';
+            cursorRing.style.opacity = '0';
+        });
+
+        function animateCursor() {
+            glowX += (mouseX - glowX) * 0.1;
+            glowY += (mouseY - glowY) * 0.1;
+            cursorGlow.style.left = glowX + 'px';
+            cursorGlow.style.top = glowY + 'px';
+
+            dotX += (mouseX - dotX) * 0.5;
+            dotY += (mouseY - dotY) * 0.5;
+            cursorDot.style.left = dotX + 'px';
+            cursorDot.style.top = dotY + 'px';
+
+            ringX += (mouseX - ringX) * 0.15;
+            ringY += (mouseY - ringY) * 0.15;
+            cursorRing.style.left = ringX + 'px';
+            cursorRing.style.top = ringY + 'px';
+
+            requestAnimationFrame(animateCursor);
+        }
+        animateCursor();
+
+        document.querySelectorAll('button, a, .filter-btn, .tab-btn, .btn-icon, label').forEach(el => {
+            el.addEventListener('mouseenter', () => {
+                cursorRing.style.width = '60px';
+                cursorRing.style.height = '60px';
+                cursorRing.style.borderColor = '#00ffcc';
+            });
+            el.addEventListener('mouseleave', () => {
+                cursorRing.style.width = '50px';
+                cursorRing.style.height = '50px';
+                cursorRing.style.borderColor = 'rgba(0, 255, 204, 0.6)';
+            });
+        });
+    </script>
+</body>
+</html>
